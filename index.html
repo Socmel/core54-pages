@@ -90,6 +90,7 @@
   .field-err.show{display:block}
   .field input.invalid, .field select.invalid{border-color:#ff8080}
   .honeypot{position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden}
+  .cf-turnstile{margin:4px 0 14px; min-height:65px}
   .form-msg{margin-top:14px; font-size:13.5px}
   .form-msg.ok{color:var(--gold); font-size:19px; font-weight:700; line-height:1.5}
   .form-msg.err{color:#ff8080}
@@ -392,6 +393,10 @@
           <input id="f-sito-web" name="sito_web" type="text" tabindex="-1" autocomplete="off">
         </div>
 
+        <!-- NUOVO 14/11/2026: verifica anti-bot Cloudflare Turnstile (di solito invisibile o un
+             solo clic). Il token viene controllato dalla Edge Function clever-task. -->
+        <div class="cf-turnstile" id="f-turnstile" data-sitekey="0x4AAAAAAGA_dLgBIw9F19SD" data-theme="dark" data-size="flexible"></div>
+
         <button type="submit" class="btn btn-primary btn-block" id="access-submit" data-i18n="form.submit">Invia richiesta</button>
       </form>
       <p class="form-msg" id="access-msg"></p>
@@ -413,6 +418,9 @@
   </div>
 </footer>
 
+<!-- NUOVO 14/11/2026: Cloudflare Turnstile (anti-spam del form). Va caricato SEMPRE da questo
+     indirizzo ufficiale, mai da una copia locale. -->
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 <script>
 (function(){
   var $ = function(id){ return document.getElementById(id); };
@@ -467,6 +475,7 @@
       'form.msg_default': "Ciao! Vorrei richiedere l'accesso in anteprima a CORE-54.",
       'form.submit': 'Invia richiesta', 'form.sending': 'Invio in corso...',
       'form.ok': "Richiesta inviata correttamente!<br>Ti contatteremo a breve con le istruzioni per scaricare l'App e procedere alla registrazione.",
+      'form.err_captcha': 'Completa la verifica di sicurezza qui sopra il pulsante, poi invia di nuovo. Se non compare, scrivici a <a href="mailto:info@core54.app">info@core54.app</a>.',
       'form.err_send': 'Qualcosa non ha funzionato. Scrivici direttamente a <a href="mailto:info@core54.app">info@core54.app</a>.',
       'form.err_conn': 'Modulo non ancora collegato. Scrivici direttamente a <a href="mailto:info@core54.app">info@core54.app</a>.',
       'form.err_fields': 'Controlla i campi evidenziati in rosso.',
@@ -523,6 +532,7 @@
       'form.msg_default': "Hi! I'd like to request early access to CORE-54.",
       'form.submit': 'Send request', 'form.sending': 'Sending...',
       'form.ok': "Request sent successfully!<br>We'll be in touch shortly with instructions to download the App and register.",
+      'form.err_captcha': 'Complete the security check above the button, then send again. If it does not appear, write to us at <a href="mailto:info@core54.app">info@core54.app</a>.',
       'form.err_send': 'Something went wrong. Write to us directly at <a href="mailto:info@core54.app">info@core54.app</a>.',
       'form.err_conn': 'Form not connected yet. Write to us directly at <a href="mailto:info@core54.app">info@core54.app</a>.',
       'form.err_fields': 'Please check the fields highlighted in red.',
@@ -579,6 +589,7 @@
       'form.msg_default': 'Hallo! Ich möchte frühen Zugang zu CORE-54 beantragen.',
       'form.submit': 'Anfrage senden', 'form.sending': 'Wird gesendet...',
       'form.ok': 'Anfrage erfolgreich gesendet!<br>Wir melden uns in Kürze mit der Anleitung zum Herunterladen der App und zur Registrierung.',
+      'form.err_captcha': 'Schließe die Sicherheitsprüfung über der Schaltfläche ab und sende dann erneut. Falls sie nicht erscheint, schreib uns an <a href="mailto:info@core54.app">info@core54.app</a>.',
       'form.err_send': 'Etwas hat nicht funktioniert. Schreib uns direkt an <a href="mailto:info@core54.app">info@core54.app</a>.',
       'form.err_conn': 'Formular noch nicht verbunden. Schreib uns direkt an <a href="mailto:info@core54.app">info@core54.app</a>.',
       'form.err_fields': 'Bitte prüfe die rot markierten Felder.',
@@ -635,6 +646,7 @@
       'form.msg_default': '¡Hola! Me gustaría solicitar el acceso anticipado a CORE-54.',
       'form.submit': 'Enviar solicitud', 'form.sending': 'Enviando...',
       'form.ok': '¡Solicitud enviada correctamente!<br>Te contactaremos en breve con las instrucciones para descargar la App y registrarte.',
+      'form.err_captcha': 'Completa la verificación de seguridad encima del botón y vuelve a enviar. Si no aparece, escríbenos a <a href="mailto:info@core54.app">info@core54.app</a>.',
       'form.err_send': 'Algo no ha funcionado. Escríbenos directamente a <a href="mailto:info@core54.app">info@core54.app</a>.',
       'form.err_conn': 'Formulario aún no conectado. Escríbenos directamente a <a href="mailto:info@core54.app">info@core54.app</a>.',
       'form.err_fields': 'Revisa los campos marcados en rojo.',
@@ -691,6 +703,7 @@
       'form.msg_default': 'Cześć! Chciałbym poprosić o wczesny dostęp do CORE-54.',
       'form.submit': 'Wyślij prośbę', 'form.sending': 'Wysyłanie...',
       'form.ok': 'Prośba wysłana pomyślnie!<br>Wkrótce skontaktujemy się z instrukcją pobrania aplikacji i rejestracji.',
+      'form.err_captcha': 'Dokończ weryfikację bezpieczeństwa nad przyciskiem, a potem wyślij ponownie. Jeśli się nie pojawia, napisz do nas na <a href="mailto:info@core54.app">info@core54.app</a>.',
       'form.err_send': 'Coś poszło nie tak. Napisz do nas bezpośrednio na <a href="mailto:info@core54.app">info@core54.app</a>.',
       'form.err_conn': 'Formularz nie jest jeszcze podłączony. Napisz do nas bezpośrednio na <a href="mailto:info@core54.app">info@core54.app</a>.',
       'form.err_fields': 'Sprawdź pola zaznaczone na czerwono.',
@@ -723,6 +736,7 @@
     // rinfresca errori/valori già mostrati nella nuova lingua
     if (accessMsg.className === 'form-msg ok') accessMsg.innerHTML = t('form.ok');
     if (accessMsg.className === 'form-msg err' && LANGS.some(function(l){ return I18N[l]['form.err_fields'] === accessMsg.textContent; })) accessMsg.textContent = t('form.err_fields');
+    if (accessMsg.className === 'form-msg err' && LANGS.some(function(l){ return I18N[l]['form.err_captcha'] === accessMsg.innerHTML; })) accessMsg.innerHTML = t('form.err_captcha');
     ['nome','cognome','email','telefono'].forEach(function(id){ if ($('err-' + id).classList.contains('show')) validaCampi(leggiPayload()); });
   }
 
@@ -756,8 +770,17 @@
       telefono: $('f-telefono').value.trim(),
       piattaforma: $('f-piattaforma').value,
       messaggio: $('f-messaggio').value.trim(),
-      sito_web: $('f-sito-web').value // honeypot, resta vuoto per un utente reale
+      sito_web: $('f-sito-web').value, // honeypot, resta vuoto per un utente reale
+      cf_token: tokenTurnstile()       // NUOVO 14/11/2026: token Cloudflare Turnstile
     };
+  }
+  // Token della verifica anti-bot: vuoto se lo script Cloudflare non è caricato o la verifica non
+  // è ancora conclusa. Un token vale UNA volta sola: dopo un invio fallito si azzera il widget.
+  function tokenTurnstile(){
+    try { return (window.turnstile && window.turnstile.getResponse('#f-turnstile')) || ''; } catch(e) { return ''; }
+  }
+  function azzeraTurnstile(){
+    try { if (window.turnstile) window.turnstile.reset('#f-turnstile'); } catch(e) {}
   }
   // Ritorna il primo campo non valido (o null se tutto ok), impostando i messaggi sotto ai campi.
   function validaCampi(p){
@@ -781,6 +804,11 @@
     if (primoNonValido) {
       primoNonValido.focus();
       accessMsg.textContent = t('form.err_fields');
+      accessMsg.className = 'form-msg err';
+      return;
+    }
+    if (!payload.cf_token) {
+      accessMsg.innerHTML = t('form.err_captcha');
       accessMsg.className = 'form-msg err';
       return;
     }
@@ -811,6 +839,7 @@
       .catch(function(){
         accessMsg.innerHTML = t('form.err_send');
         accessMsg.className = 'form-msg err';
+        azzeraTurnstile(); // il token è già stato consumato: ne serve uno nuovo per riprovare
       })
       .finally(function(){
         accessSubmit.disabled = false;
