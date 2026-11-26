@@ -249,7 +249,7 @@
       </div>
       <p class="video-lang" id="video-lang" data-i18n="video.lang" hidden></p>
       <div class="video-grid" id="video-grid">
-        <div class="video-card" data-video-id="b04daa4e-e815-49ac-80ae-019ce45b3b56">
+        <div class="video-card" data-video-id="b04daa4e-e815-49ac-80ae-019ce45b3b56" data-video-id-de="3af60342-f8fe-430a-8299-d33e0e6ce431">
           <div class="video-frame">
             <img loading="lazy" alt="" src="https://vz-0bb944b6-412.b-cdn.net/b04daa4e-e815-49ac-80ae-019ce45b3b56/thumbnail.jpg">
             <button class="play-btn" aria-label="Play">
@@ -262,7 +262,7 @@
           </div>
         </div>
 
-        <div class="video-card" data-video-id="5a61a040-c3cd-4ff7-8faf-3a6e3f2ac7e2">
+        <div class="video-card" data-video-id="5a61a040-c3cd-4ff7-8faf-3a6e3f2ac7e2" data-video-id-de="8aaa93bc-d876-49d7-a5e1-195a8deb15fe">
           <div class="video-frame">
             <img loading="lazy" alt="" src="https://vz-0bb944b6-412.b-cdn.net/5a61a040-c3cd-4ff7-8faf-3a6e3f2ac7e2/thumbnail.jpg">
             <button class="play-btn" aria-label="Play">
@@ -275,7 +275,7 @@
           </div>
         </div>
 
-        <div class="video-card" data-video-id="fdcba486-31d9-47c6-97c4-e946ef273ac1">
+        <div class="video-card" data-video-id="fdcba486-31d9-47c6-97c4-e946ef273ac1" data-video-id-de="0eeb0b01-5159-4eb3-b54b-3e6b427e8362">
           <div class="video-frame">
             <img loading="lazy" alt="" src="https://vz-0bb944b6-412.b-cdn.net/fdcba486-31d9-47c6-97c4-e946ef273ac1/thumbnail.jpg">
             <button class="play-btn" aria-label="Play">
@@ -729,7 +729,7 @@
     document.querySelectorAll('[data-i18n]').forEach(function(el){ el.textContent = t(el.getAttribute('data-i18n')); });
     document.querySelectorAll('[data-i18n-html]').forEach(function(el){ el.innerHTML = t(el.getAttribute('data-i18n-html')); });
     document.querySelectorAll('[data-i18n-title]').forEach(function(el){ el.title = t(el.getAttribute('data-i18n-title')); });
-    var vl = $('video-lang'); vl.hidden = !t('video.lang');
+    refreshVideos();
     var msg = $('f-messaggio'); if (!msg.value || isDefaultMsg(msg.value)) msg.value = t('form.msg_default');
     $('lang-select').value = lang;
     try { localStorage.setItem('core54_lang', lang); } catch(e) {}
@@ -860,9 +860,31 @@
     s.onload = function(){ hlsCallbacks.forEach(function(f){ f(); }); hlsCallbacks = []; };
     document.head.appendChild(s);
   }
-  document.querySelectorAll('.video-card').forEach(function(card){
-    card.querySelector('.play-btn').addEventListener('click', function(){
-      var videoId = card.getAttribute('data-video-id');
+  // Video per lingua (26/11/2026): ogni card ha data-video-id (italiano, sempre) e, se esiste la versione
+  // doppiata, data-video-id-<lingua> (es. data-video-id-de). Se l'attributo della lingua è vuoto o manca
+  // si usa l'italiano e resta visibile la nota «Le lezioni sono in italiano».
+  var videoCards = Array.prototype.slice.call(document.querySelectorAll('.video-card'));
+  var PLAY_SVG = '<svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M5 3.5v13l12-6.5-12-6.5z" fill="#0A0B0E"/></svg>';
+  function videoIdLingua(card){ return card.getAttribute('data-video-id-' + lang) || ''; }
+  function videoIdFor(card){ return videoIdLingua(card) || card.getAttribute('data-video-id'); }
+  function refreshVideos(){
+    var tuttiInLingua = videoCards.length > 0;
+    videoCards.forEach(function(card){
+      if (!videoIdLingua(card)) tuttiInLingua = false;
+      var id = videoIdFor(card);
+      if (card.getAttribute('data-shown') === id) return;
+      card.setAttribute('data-shown', id);
+      if (card._hls) { try { card._hls.destroy(); } catch(e) {} card._hls = null; }
+      card.querySelector('.video-frame').innerHTML =
+        '<img loading="lazy" alt="" src="https://' + BUNNY_HOST + '/' + id + '/thumbnail.jpg">' +
+        '<button class="play-btn" aria-label="Play"><span class="circle">' + PLAY_SVG + '</span></button>';
+    });
+    $('video-lang').hidden = tuttiInLingua || !t('video.lang');
+  }
+  videoCards.forEach(function(card){
+    card.addEventListener('click', function(ev){
+      if (!ev.target.closest || !ev.target.closest('.play-btn')) return;
+      var videoId = videoIdFor(card);
       var frame = card.querySelector('.video-frame');
       var src = 'https://' + BUNNY_HOST + '/' + videoId + '/playlist.m3u8';
       var video = document.createElement('video');
@@ -872,10 +894,12 @@
         playNative();
       } else {
         loadHls(function(){
+          if (card.getAttribute('data-shown') !== videoId) return; // lingua cambiata durante il caricamento
+          if (frame.querySelector('video')) return;                // doppio clic: il video è già partito
           frame.innerHTML = '';
           frame.appendChild(video);
           if (window.Hls && window.Hls.isSupported()) {
-            var hls = new window.Hls(); hls.loadSource(src); hls.attachMedia(video); video.play().catch(function(){});
+            var hls = new window.Hls(); card._hls = hls; hls.loadSource(src); hls.attachMedia(video); video.play().catch(function(){});
           } else { playNative(); }
         });
       }
