@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CORE-54 - Email confermata</title>
+<title>CORE-54 — Email confermata</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body {
@@ -66,10 +66,29 @@
         <polyline points="20 6 9 17 4 12"></polyline>
       </svg>
     </div>
-    <h1>Email confermata</h1>
-    <p>Il tuo account CORE-54 e' stato attivato con successo.</p>
-    <p>Torna nell'app e accedi con la tua email e password per iniziare.</p>
+    <h1 id="t1">Email confermata</h1>
+    <p id="t2">Il tuo account CORE-54 è stato attivato con successo.</p>
+    <p id="t3">Torna nell'app e accedi con la tua email e password per iniziare.</p>
     <div class="brand">CORE-54</div>
   </div>
+  <script>
+  // NUOVO 10/12/2026: testi nella lingua del telefono (stesse 5 lingue dell'app), altrimenti italiano.
+  (function () {
+    var T = {
+      en: ['Email confirmed', 'Your CORE-54 account has been activated successfully.', 'Go back to the app and log in with your email and password to get started.'],
+      de: ['E-Mail bestätigt', 'Dein CORE-54 Konto wurde erfolgreich aktiviert.', 'Kehre zur App zurück und melde dich mit deiner E-Mail und deinem Passwort an, um loszulegen.'],
+      es: ['Email confirmado', 'Tu cuenta CORE-54 se ha activado correctamente.', 'Vuelve a la app e inicia sesión con tu email y contraseña para empezar.'],
+      pl: ['E-mail potwierdzony', 'Twoje konto CORE-54 zostało pomyślnie aktywowane.', 'Wróć do aplikacji i zaloguj się swoim e-mailem i hasłem, aby zacząć.']
+    };
+    var l = String((navigator.languages && navigator.languages[0]) || navigator.language || 'it').slice(0, 2).toLowerCase();
+    var t = T[l];
+    if (!t) return;
+    document.documentElement.lang = l;
+    document.title = 'CORE-54 — ' + t[0];
+    document.getElementById('t1').textContent = t[0];
+    document.getElementById('t2').textContent = t[1];
+    document.getElementById('t3').textContent = t[2];
+  })();
+  </script>
 </body>
 </html>

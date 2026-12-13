@@ -770,6 +770,7 @@
       telefono: $('f-telefono').value.trim(),
       piattaforma: $('f-piattaforma').value,
       messaggio: $('f-messaggio').value.trim(),
+      lingua: lang,                    // NUOVO 10/12/2026: conferma email nella lingua della pagina
       sito_web: $('f-sito-web').value, // honeypot, resta vuoto per un utente reale
       cf_token: tokenTurnstile()       // NUOVO 14/11/2026: token Cloudflare Turnstile
     };
